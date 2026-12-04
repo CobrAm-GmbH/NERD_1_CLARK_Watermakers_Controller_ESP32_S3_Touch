@@ -178,6 +178,8 @@ static const uint8_t SENSOR_NODE_MODBUS_ADDR = 1;
 
 static const bool SENSOR_NODE_ENABLED = true;
 
+static constexpr bool PUMP2_ENABLED = true;
+
 static const uint8_t RELAY_CH_FEED  = 0;
 static const uint8_t RELAY_CH_HP    = 1;
 static const uint8_t RELAY_CH_FLUSH = 2;
@@ -1224,6 +1226,8 @@ static bool analog_read_voltage_rs485(uint16_t reg, float *voltageOut)
 
 static void relay_write_channel(uint8_t channel, bool on)
 {
+    if (!PUMP2_ENABLED && channel == RELAY_CH_HP) on = false;
+
     if (modbus_write_single_coil(RELAY_MODBUS_ADDR, channel, on)) return;
 
     delay(20);
@@ -1553,7 +1557,7 @@ static void update_all_button_visuals()
             lv_obj_set_style_bg_opa(btns[s][BTN_FEED], outputsLocked ? LV_OPA_50 : LV_OPA_COVER, 0);
             lv_label_set_text(btnLabels[s][BTN_FEED], prepumpOn ? "PUMP 1 ON" : "PUMP 1 OFF");
         }
-        if (btns[s][BTN_HPPUMP]) {
+        if (PUMP2_ENABLED && btns[s][BTN_HPPUMP]) {
             style_button(btns[s][BTN_HPPUMP], hppumpOn ? COL_BTN_ON : COL_BTN_OFF);
             lv_obj_set_style_bg_opa(btns[s][BTN_HPPUMP], outputsLocked ? LV_OPA_50 : LV_OPA_COVER, 0);
             lv_label_set_text(btnLabels[s][BTN_HPPUMP], hppumpOn ? "PUMP 2 ON" : "PUMP 2 OFF");
@@ -2101,7 +2105,7 @@ static void controller_logic()
     if (cmdHppumpToggle) {
         cmdHppumpToggle = false;
 
-        if (!faultLatched) {
+        if (PUMP2_ENABLED && !faultLatched) {
             if (!hppumpOn) {
                 hppumpOn = true;
                 debug_log("HP ON");
@@ -2180,9 +2184,15 @@ static void create_bottom_buttons_for_screen(lv_obj_t *parent, int screenIndex)
     btnIcons[screenIndex][BTN_TANK]   = make_button_icon(parent, &img_workflow, x4 + 65, y + 12);
 
     btnLabels[screenIndex][BTN_FEED]   = make_button_text(parent, "PUMP 1 OFF",      x1 + 4, y + 82, 182);
-    btnLabels[screenIndex][BTN_HPPUMP] = make_button_text(parent, "PUMP 2 OFF", x2 + 4, y + 82, 182);
+    btnLabels[screenIndex][BTN_HPPUMP] = make_button_text(parent, PUMP2_ENABLED ? "PUMP 2 OFF" : "DISABLED", x2 + 4, y + 82, 182);
     btnLabels[screenIndex][BTN_FLUSH]  = make_button_text(parent, "FLUSH OFF",     x3 + 4, y + 82, 182);
     btnLabels[screenIndex][BTN_TANK]   = make_button_text(parent, "WATER TO TANK", x4 + 4, y + 82, 182);
+
+    if (!PUMP2_ENABLED) {
+        lv_obj_t *pump2Button = btns[screenIndex][BTN_HPPUMP];
+        style_button(pump2Button, lv_color_hex(0x666666));
+        lv_obj_clear_flag(pump2Button, LV_OBJ_FLAG_CLICKABLE);
+    }
 }
 
 static void create_main_screen()
