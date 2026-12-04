@@ -2184,7 +2184,7 @@ static void create_bottom_buttons_for_screen(lv_obj_t *parent, int screenIndex)
     btnIcons[screenIndex][BTN_TANK]   = make_button_icon(parent, &img_workflow, x4 + 65, y + 12);
 
     btnLabels[screenIndex][BTN_FEED]   = make_button_text(parent, "PUMP 1 OFF",      x1 + 4, y + 82, 182);
-    btnLabels[screenIndex][BTN_HPPUMP] = make_button_text(parent, PUMP2_ENABLED ? "PUMP 2 OFF" : "DISABLED", x2 + 4, y + 82, 182);
+    btnLabels[screenIndex][BTN_HPPUMP] = make_button_text(parent, PUMP2_ENABLED ? "PUMP 2 OFF" : "NOT INSTALLED", x2 + 4, y + 82, 182);
     btnLabels[screenIndex][BTN_FLUSH]  = make_button_text(parent, "FLUSH OFF",     x3 + 4, y + 82, 182);
     btnLabels[screenIndex][BTN_TANK]   = make_button_text(parent, "WATER TO TANK", x4 + 4, y + 82, 182);
 
